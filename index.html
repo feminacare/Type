@@ -171,9 +171,76 @@ article{background:linear-gradient(145deg,#ffc8f4,#be8bf5 37%,#9e80e8 66%,#84dbf
 @media(max-width:700px) and (orientation:portrait){#actor{top:8.501594vh;height:12.752391vh}}
 #finish::backdrop{background:#36116a45}
 @media(min-width:960px){#finish{max-width:56vw}}
+#actor{display:none}
+#airspace{position:absolute;inset:0;pointer-events:none;overflow:hidden;perspective:95vw;perspective-origin:50% 48%}
+.pilot,.bank,.flock,.wing{position:absolute;transform-style:preserve-3d}
+.pilot{width:var(--size);aspect-ratio:744/920;left:var(--x);top:var(--y);animation:cruise var(--period) ease-in-out var(--offset) infinite}
+.bank,.flock{inset:0}
+.bank{animation:float 3.6s ease-in-out var(--offset) infinite}
+.flock{transform:scaleX(var(--side))}
+.portrait{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 5px #71328f44)}
+.pilot:nth-child(1){--size:min(13vw,23vh);--x:81%;--y:22%;--period:13s;--offset:-3s;--side:1}
+.pilot:nth-child(2){--size:min(10.5vw,18vh);--x:3%;--y:10%;--period:16s;--offset:-7s;--side:-1}
+.pilot:nth-child(3){--size:min(8.3vw,15vh);--x:3%;--y:66%;--period:11s;--offset:-1s;--side:-1}
+.wing{width:58%;height:43%;top:40%;left:70%;transform-origin:0 68%;animation:flap .66s ease-in-out var(--offset) infinite alternate}
+.wing svg{width:100%;height:100%;overflow:visible;stroke:none}
+.wing.left{left:auto;right:64%;transform-origin:100% 68%;animation-name:flapLeft}
+.wing.left svg{transform:scaleX(-1)}
+@keyframes flap{from{transform:translateZ(-6px) rotate(-26deg) rotateY(-54deg)}to{transform:translateZ(-6px) rotate(21deg) rotateY(-9deg)}}
+@keyframes flapLeft{from{transform:translateZ(-6px) rotate(26deg) rotateY(54deg)}to{transform:translateZ(-6px) rotate(-21deg) rotateY(9deg)}}
+@keyframes cruise{
+ 0%,100%{transform:translate3d(0,0,-3vw) rotateY(9deg) rotateZ(-6deg)}
+ 26%{transform:translate3d(2vw,-6vh,2vw) rotateY(-8deg) rotateZ(6deg)}
+ 54%{transform:translate3d(3.5vw,3vh,-5vw) rotateY(-14deg) rotateZ(9deg)}
+ 79%{transform:translate3d(0,8vh,-1vw) rotateY(6deg) rotateZ(-3deg)}
+}
+@keyframes float{0%,100%{transform:translateY(-5%) rotateX(-7deg)}50%{transform:translateY(6%) rotateX(9deg)}}
+#airspace.party .bank{animation:woohoo .62s ease-in-out infinite alternate}
+@keyframes woohoo{from{transform:translateY(4%) rotate(-9deg)}to{transform:translateY(-17%) rotate(9deg) scale(1.09)}}
+#sky.paused #airspace *{animation-play-state:paused}
+@media(max-aspect-ratio:6/5){
+ .pilot:nth-child(1){--x:81%;--y:18%}
+ .pilot:nth-child(2){--x:7%;--y:3%;--size:8vw}
+ .pilot:nth-child(3){--x:79%;--y:77%;--size:11vw}
+}
+@media(max-width:700px) and (orientation:portrait){
+ main{padding-top:2.5vh}
+ h1{margin-bottom:14.5vh}
+ .pilot:nth-child(1){--size:min(17vw,9vh);--x:73%;--y:10%}
+ .pilot:nth-child(2){--size:min(15vw,8vh);--x:7%;--y:10%}
+ .pilot:nth-child(3){--size:min(13vw,7vh);--x:41%;--y:11%}
+}
+@media(max-aspect-ratio:6/5){
+ @keyframes cruise{
+  0%,100%{transform:translate3d(0,0,-3vw) rotate(-6deg)}
+  50%{transform:translate3d(4vw,2vh,2vw) rotate(7deg)}
+ }
+}
+@media(max-height:540px) and (orientation:landscape){.pilot:nth-child(3){--y:61%}}
+.flock{transform-style:flat}
+.wing{z-index:0}
+.portrait{z-index:1}
+@keyframes flap{from{transform:rotate(-22deg) rotateY(44deg)}to{transform:rotate(22deg) rotateY(4deg)}}
+@keyframes flapLeft{from{transform:rotate(22deg) rotateY(-44deg)}to{transform:rotate(-22deg) rotateY(-4deg)}}
+@media(min-aspect-ratio:1201/1000){
+ .pilot:nth-child(1){--x:80.2%;--size:min(12vw,22vh)}
+ .pilot:nth-child(3){--x:1%;--size:min(8vw,14vh)}
+}
+@media(min-width:701px) and (max-aspect-ratio:6/5){
+ .pilot:nth-child(3){--x:81%;--y:38%;--size:10vw}
+ .pilot:nth-child(2){--x:10%;--y:0%;--size:7vw}
+}
+
 </style>
 <div id="sky" aria-hidden="true"><canvas id="actor" width="1116" height="900"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="silk" x1="0" y1="0" x2=".25" y2="1">
+<stop stop-color="#fff"/><stop offset=".44" stop-color="#fff7ff"/><stop offset=".8" stop-color="#ffc8ee"/><stop offset="1" stop-color="#c78eea"/></linearGradient>
+<g id="feathers" fill="url(#silk)" stroke="#fff6fe" stroke-width="2">
+<path d="M4 90Q6 44 62 36Q112 24 141 5C166 -8 159 39 118 53C148 39 145 78 101 80C134 81 110 116 71 102Q34 93 4 104Z"/>
+<path d="M11 95Q17 55 67 52Q101 46 124 33Q120 58 77 67Q115 63 97 80Q87 91 58 83Q92 105 11 95Z"/>
+<path d="M7 98Q21 69 70 67Q48 90 7 98Z"/>
+</g>
 <radialGradient id="puff" cx="39%" cy="22%" r="80%">
 <stop stop-color="#fffefa"/><stop offset=".48" stop-color="#ffe3f7"/><stop offset=".82" stop-color="#f5bdea"/><stop offset="1" stop-color="#d79ae4"/>
 </radialGradient>
@@ -373,7 +440,40 @@ $('sound').onclick=function(){
 };
 $('finish').oncancel=e=>{e.preventDefault();reset()};
 reset()
+function createFlight(img){
+ // Mirror a strip of empty sky to fill the original position.
+ const bg=document.createElement('canvas');bg.width=1672;bg.height=941;
+ const g=bg.getContext('2d');g.drawImage(img,0,0);
+ g.save();g.translate(2590,0);g.scale(-1,1);g.drawImage(img,918,0,377,941,918,0,377,941);g.restore();
+ document.body.style.backgroundImage='url('+bg.toDataURL('image/jpeg',.96)+')';
+ const air=document.createElement('div');air.id='airspace';sky.append(air);
+ const art=document.createElement('canvas');art.width=744;art.height=920;
+ const c=art.getContext('2d');c.save();
+ c.clip(new Path2D('M99 166 C33 159 57 71 110 88 Q146 96 139 138 L301 194 Q319 199 321 217 L326 244 Q418 208 512 230 Q509 188 523 182 L676 99 C645 41 730 25 744 78 L744 97 Q738 119 713 120 L718 282 Q719 311 668 333 C743 456 689 578 565 612 L599 631 C632 608 648 681 597 662 L574 670 L591 728 Q643 761 664 696 L642 692 Q636 684 647 671 L683 635 Q692 626 696 640 L718 696 Q720 712 692 702 Q680 784 589 763 Q597 819 518 841 Q501 885 418 858 L398 849 L356 854 Q340 876 278 870 C216 851 220 712 312 726 L319 691 L336 629 Q275 594 245 540 L186 525 Q153 452 185 375 Q127 367 122 344 Z'));
+ c.drawImage(img,1300,100,372,460,0,0,744,920);
+ // Round the exposed edge behind the raised paw.
+ const trim=c.createLinearGradient(215,524,260,480);
+ trim.addColorStop(0,'#683848');trim.addColorStop(1,'#321b32');c.fillStyle=trim;
+ c.fill(new Path2D('M172 506 Q207 523 236 521 Q247 571 342 617 L334 647 L180 556Z'));
+ c.restore();
+ const pilots=[];
+ for(let i=0;i<3;i++){
+  const p=document.createElement('div');p.className='pilot';
+  const wing='<svg viewBox="0 0 160 120"><use href="#feathers"/></svg>';
+  p.innerHTML='<div class="bank"><div class="flock"><div class="wing left">'+wing+'</div><div class="wing">'+wing+'</div><canvas class="portrait" width="558" height="690"></canvas></div></div>';
+  air.append(p);const brush=p.querySelector('canvas').getContext('2d');
+  brush.scale(.75,.75);pilots.push(brush);
+ }
+ let timer;
+ return {draw(sprite){
+   for(const brush of pilots){brush.clearRect(0,0,744,920);brush.drawImage(art,0,0);brush.drawImage(sprite,0,200,744,600)}
+  },cheer(){clearTimeout(timer);air.classList.add('party');timer=setTimeout(()=>air.classList.remove('party'),3400)},
+  stop(){clearTimeout(timer);air.classList.remove('party')}
+ }
+}
+
 function createMascot(){
+ let flight;
  const canvas=$('actor'),ctx=canvas.getContext('2d'),img=new Image();
  const layer=()=>{const c=document.createElement('canvas');c.width=1116;c.height=900;return c};
  const raw=layer(),base=raw.getContext('2d',{willReadFrequently:true}),arm=layer(),face=layer();
@@ -424,23 +524,9 @@ function createMascot(){
  }
  function path(d,fill){ctx.fillStyle=fill;ctx.fill(new Path2D(d))}
  function raisedArm(angle){
-  if(angle<.001)return;
-  ctx.save();
-  ctx.clip(new Path2D('M213 470 H313 L350 481 L391 551 Q454 608 509 641 L506 708 Q479 711 474 748 L376 720 L210 625Z'));
-  // Continue the sky, hood and collar behind the shoulder.
-  const skyColor=ctx.createLinearGradient(216,462,216,725);
-  skyColor.addColorStop(0,'#af8deb');skyColor.addColorStop(1,'#c39cef');
-  ctx.fillStyle=skyColor;ctx.fillRect(205,450,320,310);
-  const hood=ctx.createLinearGradient(321,555,393,484);
-  hood.addColorStop(0,'#fff5cf');hood.addColorStop(.16,'#b06f70');hood.addColorStop(.48,'#693544');hood.addColorStop(1,'#391f33');
-  path('M260 437 Q312 606 536 624 L542 440Z',hood);
-  path('M355 498 Q394 614 547 607 L519 653 Q374 623 355 498','#291120');
-  path('M495 604 Q418 624 394 718 L517 709 L530 612','#311a30');
-  path('M488 668 Q455 704 474 758 L523 751 L520 665','#ffe4d9');
-  ctx.restore();
-  ctx.save();ctx.translate(468,674);ctx.rotate(-angle);ctx.translate(-468,-674);ctx.drawImage(arm,0,0);ctx.restore();
-  ctx.save();ctx.clip(new Path2D('M473 740 Q477 698 520 708 L535 695 L531 631 L508 642 Q497 674 505 706 Q473 705 473 740Z'));ctx.drawImage(raw,0,0);ctx.restore();
-  ctx.save();ctx.beginPath();ctx.arc(505,737,30,0,Math.PI*2);ctx.clip();ctx.drawImage(raw,0,0);ctx.restore();
+  ctx.save();ctx.translate(468,674);ctx.rotate(-angle);ctx.translate(-468,-674);
+  ctx.drawImage(arm,0,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.arc(505,737,30,0,Math.PI*2);ctx.clip();ctx.drawImage(raw,0,0);ctx.restore()
  }
  function cheerPaw(lift,wag){
   if(lift<=0)return;
@@ -470,6 +556,7 @@ function createMascot(){
    for(const [x,y] of [[140,422],[1033,275]]){ctx.strokeText('♥',x,y-30*wag);ctx.fillText('♥',x,y-30*wag)}
    ctx.restore()
   }
+  flight?.draw(canvas);
  }
  function tick(now){
   frame=0;
@@ -483,12 +570,12 @@ function createMascot(){
   if(lift||blink||t<245||w<1200||age<3400&&cheerAt)frame=requestAnimationFrame(tick)
  }
  function play(){if(!frame&&ready&&!paused())frame=requestAnimationFrame(tick)}
- function rest(){waveAt=blinkAt=cheerAt=-10000;ctx.clearRect(0,0,1116,900)}
+ function rest(){waveAt=blinkAt=cheerAt=-10000;flight?.stop();paint(0,0,0,0)}
  function autoBlink(){clock=setTimeout(()=>{if(!paused()&&!document.hidden){blinkAt=performance.now();play()}autoBlink()},2800+Math.random()*2400)}
- img.onload=()=>{prepare();ready=true;rest();waveAt=performance.now();play();autoBlink()};
+ img.onload=()=>{prepare();flight=createFlight(img);ready=true;rest();waveAt=performance.now();play();autoBlink()};
  img.src=getComputedStyle(document.body).backgroundImage.slice(5,-2);
  $('motion').addEventListener('click',()=>{rest();if(!paused()){waveAt=performance.now();play()}});
- return {rest,wave(){if(!paused()&&performance.now()-waveAt>1200){waveAt=performance.now();play()}},cheer(){if(!paused()){cheerAt=waveAt=performance.now();play()}}}
+ return {rest,wave(){if(!paused()&&performance.now()-waveAt>1200){waveAt=performance.now();play()}},cheer(){if(!paused()){flight?.cheer();cheerAt=waveAt=performance.now();play()}}}
 }
 
 </script>
