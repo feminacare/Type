@@ -134,6 +134,16 @@ article{background:linear-gradient(145deg,#ffc8f4,#be8bf5 37%,#9e80e8 66%,#84dbf
 @media(max-width:700px){.stat{padding:.25em .35em}header{gap:5px}select{max-width:40%;padding-inline:.3em}header button{padding:.5em}}
 @media(min-aspect-ratio: 3/2){main{gap:2.5vh}section{padding-block:1.5vh}.key{height:min(6vh,72px)}}
 @media(prefers-reduced-motion:reduce){.key,#bar{transition:none}}
+
+#party{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#party i{position:absolute;top:0;left:0;will-change:transform}
+#finish::backdrop{background:#36116a65}
+#finish{font-family:"Comic Sans MS","Trebuchet MS",sans-serif;padding:1.6em 2em}
+#congrats{color:#8637c1;text-shadow:0 2px white,0 4px #d9b6f4}
+#medal{font-size:3.6em;line-height:1.3;filter:drop-shadow(0 4px 2px #b169943d)}
+#medal span{display:inline-block;vertical-align:middle}
+#medal span:nth-child(2){font-size:1.35em;margin:0 .12em}
+#results{padding:.65em;border-radius:18px;background:white;box-shadow:inset 0 2px 5px #bc83d577}
 </style>
 <div id="sky" aria-hidden="true">
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -164,7 +174,9 @@ article{background:linear-gradient(145deg,#ffc8f4,#be8bf5 37%,#9e80e8 66%,#84dbf
 </section>
 <article id="board" aria-label="On-screen keyboard"></article>
 </main>
+<div id="party" aria-hidden="true"></div>
 <dialog id="finish" aria-labelledby="congrats">
+<div id="medal" aria-hidden="true"><span>⭐</span><span>🏆</span><span>⭐</span></div>
 <h2 id="congrats">Great work!</h2>
 <div id="results"></div>
 <p>10 points for each character you get right on the first try.</p>
@@ -244,7 +256,34 @@ function stats(){
  $('accuracy').textContent=(pos+errors?Math.round(100*pos/(pos+errors)):100)+'%';
  $('speed').textContent=startTime?Math.round(12000*pos/Math.max(1000,performance.now()-startTime)):0
 }
+
+function celebrate(){
+ $('congrats').textContent=errors===0?'Perfect typing!':'Great work!';
+ if(sky.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('#medal span').forEach((el,i)=>el.animate([
+  {transform:'scale(.1) rotate(-20deg)',opacity:0},
+  {transform:'scale(1.22) rotate(8deg)',offset:.63},
+  {transform:'scale(1) rotate(0)',opacity:1}
+ ],{duration:540,delay:i*120,fill:'backwards',easing:'ease-out'}));
+ const colors=['#fff478','#ff82cb','#6bfff3','#ffa864','#fff','#bba0ff'];
+ for(let i=0;i<148;i++){
+  const bit=document.createElement('i'),side=i%2,star=i%5===0;
+  bit.style.background=colors[i%colors.length];
+  bit.style.width=star?'21px':'10px';bit.style.height=star?'21px':'16px';
+  bit.style.borderRadius='3px';
+  if(star)bit.style.clipPath='polygon(50% 0,62% 35%,100% 36%,70% 60%,81% 100%,50% 77%,19% 100%,30% 60%,0 36%,38% 35%)';
+  $('party').append(bit);
+  const dx=(side?-1:1)*(8+Math.random()*85),lift=100+Math.random()*95,spin=Math.random()*900-450;
+  const frames=Array.from({length:31},(_,j)=>{
+   const t=j/30,x=side*100+dx*t+2*Math.sin(t*9),y=82-lift*t*2.4+(lift*2.4+28)*t*t;
+   return {transform:'translate('+x+'vw,'+y+'vh) rotate('+spin*t+'deg) rotateY('+720*t+'deg)',opacity:Math.min(1,5*(1-t))}
+  });
+  bit.animate(frames,{duration:2150+Math.random()*850,delay:Math.random()*580,fill:'backwards'}).onfinish=()=>bit.remove()
+ }
+}
 function reset(){
+ $('party').replaceChildren();
+ document.querySelectorAll('#medal span').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
  clearInterval(timer);$('finish').close();$('restart').blur();$('lesson').blur();
  phrase=lessons[+$('lesson').value][1];pos=errors=points=startTime=0;shift=caps=miss=false;
  $('words').replaceChildren();letters=[];
@@ -277,7 +316,7 @@ function type(k){
  clearInterval(timer);
  $('results').textContent='Score '+points+' / '+phrase.length*10+'   •   Accuracy '+$('accuracy').textContent+'   •   '+$('speed').textContent+' WPM';
  $('next').textContent=$('lesson').selectedIndex===lessons.length-1?'First lesson':'Next lesson →';
- $('finish').showModal()
+ $('finish').showModal();celebrate()
  }
 }
 document.addEventListener('keydown',e=>{
